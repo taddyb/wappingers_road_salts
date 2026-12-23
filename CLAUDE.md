@@ -81,3 +81,10 @@ Paper structure facts needed to interpret code and figures together: 3 study sit
 - Highlighted changes: `latexdiff original.tex revisions.tex > diff.tex && tectonic diff.tex`. Both tectonic and latexdiff are installed via Homebrew.
 - Letter line numbers: the letter cites `{L123}` = line numbers in `revisions_diff.pdf`, driven by `\linelabel{L:key}` markers in `revisions.tex` (lineno is loaded there). After editing `revisions.tex`, run `.venv/bin/python src/letter_linerefs.py` (regenerates `revisions_diff.tex/.pdf` and the committed `letter_linerefs.tex`), then rebuild the letter. Quote manuscript text in the letter with `\mq{}` and cite with `\Ln{key}`.
 
+
+## Revision round 2 (minor comments, Dec 2026)
+
+- `revisions_round1.tex` (+ `references_round1.bib`, `figures/round1/`) is the manuscript as submitted after round 1, frozen as the round-2 latexdiff baseline. Never edit it.
+- The editor wants only a revised manuscript with changes highlighted, no response letter. Build it with `.venv/bin/python src/build_diff.py` (writes `revisions_diff.tex/.pdf` against the round-1 baseline). Do not rerun `src/letter_linerefs.py`: it would renumber the round-1 letter.
+- `docs/revision_plan_round2.md` holds the decisions and what was done. Flow conditions come from `src/flow_conditions.py` (USGS gauge 01372500, NOAA Millbrook, `baseflow` package). Wording rule: Site 3 was surveyed during a baseflow-dominated recession at above-median flow; never "low flow" or plain "at baseflow" for Site 3.
+- Figures: `wappingers.min_print_font` keeps every label at 8 pt or more at the printed width; if an `\includegraphics` width changes, change `PRINT_W` in `src/rev_figures.py` to match and redraw.

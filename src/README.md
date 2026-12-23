@@ -26,6 +26,9 @@ python3 -m venv ../.venv
 ../.venv/bin/python within_day.py   # figures/table1_revised{,_support}.tex, figures/appendix_data.tex, data/salinity_tidy*.csv, day-offset analysis
 ../.venv/bin/python changepoint.py  # figures/rev_changepoint_{sc,cl}.png, docs/logs/changepoint*.{txt,csv}
 ../.venv/bin/python geo_context.py  # road distance + InFault->fault-trace distances (console)
+# --- revision round 2: flow conditions on the survey days, highlighted-changes PDF ---
+../.venv/bin/python flow_conditions.py  # figures/table_flow.tex, docs/logs/flow_conditions.{txt,csv}; needs `pip install baseflow`; caches USGS/NOAA downloads in data/flow/
+../.venv/bin/python build_diff.py       # revisions_diff.tex/.pdf = latexdiff revisions_round1.tex revisions.tex
 ```
 
 `maps.py` needs internet the first time to download basemap tiles.

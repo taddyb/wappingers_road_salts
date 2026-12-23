@@ -33,12 +33,15 @@ from shapely.geometry import LineString, Point, box
 import contextily as cx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wappingers import (nearest_dist_m, tidy_salinity, chloride_transect, load_faults_metric, points_metric,
+from wappingers import (min_print_font, nearest_dist_m, tidy_salinity, chloride_transect, load_faults_metric, points_metric,
                         DATA, REPO, METRIC_CRS)
 from maps import add_basemap_safe, add_scalebar, north_arrow, _round_scale, load_budnik_raster
 
 FIG = REPO / "figures"
 DPI = 300
+TEXT_W = 6.5   # manuscript text width (in); figures are drawn so the smallest text prints at >= 8 pt
+PRINT_W = {"overview": TEXT_W, "site1": 0.8 * TEXT_W, "site2": 0.78 * TEXT_W, "site3": TEXT_W, "chloride": TEXT_W}
+PRINT_H = {"overview": 0.78 * 9.0}
 WEB = "EPSG:3857"
 
 # Okabe-Ito colour-blind-safe palette
@@ -51,6 +54,18 @@ WATER = "#b9dcf1"   # Hudson River fill: light water blue, same family as the st
 ROAD = "#555555"
 FAULT_LABEL = "High-angle fault, county-scale map (Budnik et al. 2010; approximate)"
 KIND = {"A": "tributary", "B": "fault", "C": "tributary", "D": "fault", "E": "fault"}
+
+def add_basemap_safe(ax, zoom="auto", source=None):
+    """As maps.add_basemap_safe, with a one-line credit that stays clear of map labels at print size."""
+    try:
+        cx.add_basemap(ax, source=source or BASE, zoom=zoom, attribution="Basemap \u00a9 Esri", attribution_size=5)
+        for t in ax.texts:   # keep the credit readable where a fault or road line passes under it
+            if "Esri" in t.get_text():
+                t.set_zorder(30)
+                t.set_bbox(dict(fc="white", ec="none", alpha=0.9, pad=1.0))
+    except Exception as e:  # noqa: BLE001
+        print(f"  basemap fetch failed ({e!r}); leaving blank background")
+
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.labelsize": 8,
                      "legend.fontsize": 7, "savefig.dpi": DPI})
@@ -291,7 +306,7 @@ _NYBOX = _MP([(-1.3, 0.8), (1.3, 0.8), (1.3, -0.8), (-1.3, -0.8), (-1.3, 0.8)],
              [_MP.MOVETO] + [_MP.LINETO] * 3 + [_MP.CLOSEPOLY])
 
 
-def route_shield(ax, x, y, kind, num, ms=15, zorder=11):
+def route_shield(ax, x, y, kind, num, ms=20, zorder=11):
     """Route marker drawn from matplotlib paths (MUTCD-style approximations).
     kind: 'I' interstate (blue body, red band, white number), 'US' (white shield, black outline),
     'NY' (white rounded box, black outline)."""
@@ -315,7 +330,7 @@ SHIELDS = {"I-84": ("I", "84"), "US 9": ("US", "9"), "US 44": ("US", "44"), "NY 
            "NY 22": ("NY", "22")}
 
 
-def route_label(ax, x, y, short, ms=15):
+def route_label(ax, x, y, short, ms=20):
     if short in SHIELDS:
         route_shield(ax, x, y, *SHIELDS[short], ms=ms)
     else:
@@ -383,7 +398,7 @@ def draw_context(ax, ext, F_web, band_web, streams=True, roads=True, label_roads
                     continue
                 longest = max(parts, key=lambda p: p.length)
                 pt = longest.interpolate(label_frac.get(short, 0.3), normalized=True)
-                route_label(ax, pt.x, pt.y, short, ms=17)
+                route_label(ax, pt.x, pt.y, short, ms=21)
     inb = F_web[F_web.intersects(bbox)]
     draw_lines(ax, inb.intersection(bbox), color="black", lw=1.9, zorder=4, path_effects=halo(3.6))
 
@@ -407,7 +422,7 @@ def sc_markers(ax, t, norm, by_day, size=48, zorder=7):
 def channel_line(ax, t, zorder=6):
     for tr, g in t.groupby("transect", sort=False):
         xy = pts_web(g.sort_values("dist_m").lat, g.sort_values("dist_m").lon)
-        ax.plot(xy[:, 0], xy[:, 1], color="0.15", lw=0.9, alpha=0.8, zorder=zorder)
+        ax.plot(xy[:, 0], xy[:, 1], color="0.15", lw=0.9, alpha=0.8, zorder=zorder, ls=(0, (3, 2)))
 
 
 def sc_colorbar(fig, ax, norm, label=r"Specific conductance ($\mu$S cm$^{-1}$)"):
@@ -426,6 +441,7 @@ def common_legend(fig, first=(), extra=()):
     h, lab = [], []
     for hh, ll in first:
         h.append(hh); lab.append(ll)
+    h.append(Line2D([], [], color="0.15", lw=0.9, alpha=0.8, ls=(0, (3, 2)))); lab.append("Survey path")
     h += [Line2D([], [], color="black", lw=1.9, path_effects=halo(3.6)),
           Line2D([], [], color=STREAM, lw=1.3),
           Line2D([], [], color=ROAD, lw=1.3, path_effects=halo(2.6))]
@@ -480,6 +496,7 @@ def survey_entry(label, marker="o"):
 
 def finish(fig, ax, h, lab, out, ncol=2, y=-0.005):
     fig.legend(h, lab, loc="lower center", ncol=ncol, frameon=False, fontsize=7, bbox_to_anchor=(0.5, y), handler_map={RouteKey: HandlerRoute()})
+    min_print_font(fig, PRINT_W[out.stem.replace("rev_", "")])
     fig.savefig(out, dpi=DPI, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
     print("wrote", out.relative_to(REPO))
@@ -550,7 +567,7 @@ def fig_site(site):
         ax.text(0.015, 0.985, "28 Sep 2018; values: within-zone mean ± SD, µS/cm",
                 transform=ax.transAxes, fontsize=7, va="top", bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5), zorder=12)
     if site == 2:
-        draw_contrast(ax, mid, tan, "B", "fault position interpreted\nin the field (90\u00b0 bend)", lat0, "", ground_half=300, lab_pts=(95, 0), lab_dir=-1)
+        draw_contrast(ax, mid, tan, "B", "fault position interpreted\nin the field (90\u00b0 bend)", lat0, "", ground_half=300, lab_pts=(72, -48), lab_dir=1)
         flow_arrow(ax, g, 0.24, 0.36, lat0, side_m=-170, label_off=(-22, 0))
         for z, (fr, off) in {"2-1": (0.12, (-95, 30)), "2-2": (0.94, (105, 10))}.items():
             n, m, s = stats[(z, "2018-10-05")]
@@ -563,7 +580,7 @@ def fig_site(site):
     extra = ([wwtp_entry()] if wp else []) + route_entries({1: set(), 2: {'US'}}[site])
     date = {1: "28 Sep 2018", 2: "5 Oct 2018"}[site]
     h, lab = common_legend(fig, [survey_entry(f"Survey point ({date})")], extra)
-    finish(fig, ax, h, lab, FIG / f"rev_site{site}.png", ncol={1: 2, 2: 1}[site], y={1: -0.005, 2: -0.12}[site])
+    finish(fig, ax, h, lab, FIG / f"rev_site{site}.png", ncol=1, y={1: -0.12, 2: -0.14}[site])
 
 
 def site2_note(g):
@@ -629,7 +646,7 @@ def _site3(ts, stats, norm, F_web, band_web, F_m, lat0):
     draw_contrast(ax, mE, tE, "E", "fault", lat0, "\n(26 Oct only)", ground_half=130, lab_dir=-1, lab_pts=(-25, 55))
     flow_arrow(ax, t19, 0.63, 0.74, lat0, side_m=90, label_off=(0, -14))
     # zone ids with leaders
-    zone_box(ax, "Zone 3-3", zone_centroid(t19, "3-3"), (-70, 18))
+    zone_box(ax, "Zone 3-3", zone_centroid(t19, "3-3"), (-75, -24))
     zone_box(ax, "Zone 3-4", zone_centroid(t26l, "3-4"), (-20, -42))
     # inset extent: overlapping reach of zones 3-1/3-2 (both days)
     ov = ts[ts.zone.isin(["3-1", "3-2"])]
@@ -665,7 +682,7 @@ def _site3(ts, stats, norm, F_web, band_web, F_m, lat0):
         ia.annotate(lab, m_ + nrm * (1 if mk == 1 else -1), xytext=(0, 9 * mk), textcoords="offset points",
                     ha="center", va="center", fontsize=8, fontweight="bold", zorder=12,
                     bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="black", lw=0.7))
-    for z, tt, off in (("3-1", t26u, (0, 22)), ("3-2", t26u, (0, 22))):
+    for z, tt, off in (("3-1", t26u, (15, -30)), ("3-2", t26u, (0, 22))):
         sub = tt[tt.zone == z]
         p = pts_web(sub.lat, sub.lon)[len(sub) // 2]
         ia.annotate(f"Zone {z}", p, xytext=off, textcoords="offset points", fontsize=7.5, fontweight="bold",
@@ -685,11 +702,11 @@ def _site3(ts, stats, norm, F_web, band_web, F_m, lat0):
     # table of within-day stats (right of inset)
     rows = [("3-1", "2018-10-19"), ("3-1", "2018-10-26"), ("3-2", "2018-10-19"), ("3-2", "2018-10-26"),
             ("3-3", "2018-10-19"), ("3-3", "2018-10-26"), ("3-4", "2018-10-26")]
-    lines = ["Within-day SC, mean \u00b1 SD (n), \u00b5S/cm"]
+    lines = ["Zone, day: mean \u00b1 SD (n), \u00b5S/cm"]
     for z, d in rows:
         n, m_, s_ = stats[(z, d)]
         mk = "\u25cf" if d.endswith("19") else "\u25b2"
-        lines.append(f"{mk} Zone {z}, {d[-2:]} Oct: {m_:6.1f} \u00b1 {s_:.1f} ({n})")
+        lines.append(f"{mk} {z}, {d[-2:]} Oct: {m_:6.1f} \u00b1 {s_:.1f} ({n})")
     fig.text(0.625, (1.15 + IH) / H, "\n".join(lines), fontsize=6.6, va="top", ha="left",
              family="DejaVu Sans Mono", linespacing=1.4,
              bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="0.3", lw=0.7))
@@ -698,9 +715,12 @@ def _site3(ts, stats, norm, F_web, band_web, F_m, lat0):
         (Line2D([], [], color=OI["orange"], lw=5.5, alpha=0.65), "Chloride transect Z\u2013Z\u2032 (20 Jul 2020)"),
         (Line2D([], [], marker="*", ls="", mfc="red", mec="black", ms=12), "Kelly et al. (2019) long-term site")]
         + route_entries({"US", "NY"}))
-    fig.legend(h, lab, loc="lower center", ncol=2, frameon=False, fontsize=7, bbox_to_anchor=(0.5, 0.0), handler_map={RouteKey: HandlerRoute()})
+    lab = [{FAULT_LABEL: "High-angle fault, county-scale map\n(Budnik et al. 2010; approximate)",
+            INFAULT_LABEL: "Fault point (survey point\ndownstream of a fault)"}.get(x, x) for x in lab]
+    fig.legend(h, lab, loc="upper center", ncol=2, frameon=False, fontsize=7, bbox_to_anchor=(0.5, 1.08 / H), handler_map={RouteKey: HandlerRoute()})
     out = FIG / "rev_site3.png"
-    fig.savefig(out, dpi=DPI)
+    min_print_font(fig, PRINT_W["site3"])
+    fig.savefig(out, dpi=DPI, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
     print("wrote", out.relative_to(REPO))
 
@@ -809,7 +829,7 @@ def fig_overview():
         parts = [p for q in g[~g.is_empty] for p in getattr(q, "geoms", [q]) if p.geom_type == "LineString"]
         lg = max(parts, key=lambda p: p.length)
         pt = lg.interpolate(frac[short], normalized=True)
-        route_label(ax, pt.x, pt.y, short, ms=14)
+        route_label(ax, pt.x, pt.y, short, ms=19)
     wp = wwtp_points((left, right, bottom, top))
     draw_wwtp(ax, wp, {"Millbrook STP": (9, -2, "left")}, size=6)
     add_scalebar(ax, 10000, lat0)
@@ -825,6 +845,7 @@ def fig_overview():
                 ha="center", va="top", fontsize=15, fontweight="bold", zorder=12)
     fig.subplots_adjust(left=0.0, right=1.0, top=0.99, bottom=0.07)
     out = FIG / "rev_overview.png"
+    min_print_font(fig, PRINT_W["overview"], print_h_in=PRINT_H["overview"])
     fig.savefig(out, dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("wrote", out.relative_to(REPO))
@@ -863,7 +884,7 @@ def fig_chloride():
     for k, col in (("D", OI["purple"]), ("E", OI["purple"])):
         for x in pos[k]:
             ax.plot([x, x], [0, ymax * 0.07], color=col, lw=2.4, zorder=5, solid_capstyle="butt")
-        ax.annotate(f"{k} fault\npoints", (np.mean(pos[k]), ymax * 0.075), xytext=(0, 5), textcoords="offset points",
+        ax.annotate(f"{k} fault\npoints", (np.mean(pos[k]), ymax * 0.075), xytext=(-22 if k == "E" else 0, 5), textcoords="offset points",
                     ha="center", va="bottom", fontsize=7.5, color="#8a3f6d", fontweight="bold", zorder=6)
     for x in cross:
         ax.plot([x], [0], marker="X", ms=7, mfc="#bbbbbb", mec="#666666", mew=0.6, clip_on=False, zorder=7)
@@ -880,11 +901,12 @@ def fig_chloride():
     h = [Line2D([], [], marker="o", ls="", color="k", label="Chloride sample (20 Jul 2020)"),
          Line2D([], [], color=OI["verm"], lw=2.2, label=f"Segmented regression (1 breakpoint, BIC), at {bp:.0f} m"),
          Patch(fc=OI["orange"], alpha=0.30, label=f"Breakpoint 95% bootstrap interval ({blo:.0f}\u2013{bhi:.0f} m)"),
-         Line2D([], [], color=OI["purple"], lw=2.4, label="Fault points at Contrasts D and E (survey points downstream of a fault), projected onto path"),
-         Line2D([], [], marker="X", ls="", mfc="#bbbbbb", mec="#666666", ms=7, label="Digitized county-map fault trace crosses survey line (approximate)")]
+         Line2D([], [], color=OI["purple"], lw=2.4, label="Fault points at Contrasts D and E (survey points\ndownstream of a fault), projected onto path"),
+         Line2D([], [], marker="X", ls="", mfc="#bbbbbb", mec="#666666", ms=7, label="Digitized county-map fault trace crosses\nsurvey line (approximate)")]
     ax.legend(handles=h, loc="upper center", fontsize=7, frameon=False, ncol=2, bbox_to_anchor=(0.5, -0.17))
     fig.tight_layout()
     out = FIG / "rev_chloride.png"
+    min_print_font(fig, PRINT_W["chloride"])
     fig.savefig(out, dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print("wrote", out.relative_to(REPO), " D:", [round(x) for x in pos["D"]], "E:", [round(x) for x in pos["E"]],

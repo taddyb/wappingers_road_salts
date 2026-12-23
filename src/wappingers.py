@@ -315,3 +315,35 @@ def chloride_transect():
     """Chloride transect without the 'side tributary' row (as in figures.py)."""
     c = load_chloride()
     return c[~c["Notes"].fillna("").str.contains("side tributary")].reset_index(drop=True)
+
+
+def min_print_font(fig, print_w_in, min_pt=8.0, tight=True, print_h_in=None):
+    """Raise every text in `fig` to at least `min_pt` points as printed.
+
+    The figure is included in the manuscript `print_w_in` inches wide (and at most
+    `print_h_in` high), so text drawn at s points prints at s * print_w_in / native
+    width. Text smaller than that is enlarged; larger text is left alone. Call just
+    before savefig. `tight` should match savefig(bbox_inches="tight"). Returns the
+    native font-size floor that was applied.
+    """
+    from matplotlib.text import Text
+    floor = min_pt
+    for _ in range(4):
+        fig.canvas.draw()
+        if tight:
+            bb = fig.get_tightbbox(fig.canvas.get_renderer())
+            w, h = bb.width, bb.height
+        else:
+            w, h = fig.get_size_inches()
+        scale = print_w_in / w
+        if print_h_in:
+            scale = min(scale, print_h_in / h)
+        floor = min_pt / scale
+        changed = False
+        for txt in fig.findobj(Text):
+            if txt.get_text().strip() and txt.get_fontsize() < floor - 0.01:
+                txt.set_fontsize(floor)
+                changed = True
+        if not changed:
+            break
+    return floor

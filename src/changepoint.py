@@ -346,7 +346,7 @@ def figure_sc(store):
             # zone identity: text label only (no shading), so it cannot be confused with the
             # tan breakpoint-bootstrap band; boundaries are the dashed/dotted lines below
             if isinstance(z[s], str):
-                ax.text(0.5 * (x0 + x1), 0.975, f"Zone {z[s]}", transform=ax.get_xaxis_transform(), ha="center",
+                ax.text(0.5 * (x0 + x1), 0.975, f"{z[s]}", transform=ax.get_xaxis_transform(), ha="center",
                         va="top", fontsize=8, color="#333333", fontweight="bold",
                         bbox=dict(fc="white", ec="0.6", lw=0.6, boxstyle="round,pad=0.2"))
         ax.scatter(d, y, s=26, c=np.where(g.InFault == "yes", OI["purple"], OI["black"]), zorder=4,
@@ -366,19 +366,24 @@ def figure_sc(store):
         ax.set_title(TITLES[name] + f"  (n={len(d)}; BIC: {a['sel']} bp)", loc="left")
         ax.set_xlabel("Distance downstream along channel (m)")
         ax.set_ylabel("Specific conductance (µS/cm)")
+        ax.xaxis.set_major_locator(plt.MaxNLocator(nbins=6))
     ax = axes[-1]; ax.axis("off")
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     h = [Line2D([], [], marker="o", ls="", color=OI["black"], label="SC measurement"),
-         Line2D([], [], marker="o", ls="", color=OI["purple"], label="Fault point (survey point downstream of a fault)"),
+         Patch(fc="white", ec="0.6", lw=0.6, label="Zone (boxed number)"),
+         Line2D([], [], marker="o", ls="", color=OI["purple"], label="Fault point (survey point\ndownstream of a fault)"),
          Line2D([], [], color=OI["verm"], lw=2, label="Segmented fit (BIC-selected)"),
-         Line2D([], [], color=OI["verm"], lw=2, ls="--", label="Best 1-breakpoint fit where none is selected"),
-         Patch(color=OI["orange"], alpha=0.35, label="Breakpoint 95% bootstrap interval (selected breakpoints only)"),
+         Line2D([], [], color=OI["verm"], lw=2, ls="--", label="Best 1-breakpoint fit where\nnone is selected"),
+         Patch(color=OI["orange"], alpha=0.35, label="Breakpoint 95% bootstrap interval\n(selected breakpoints only)"),
          Line2D([], [], marker="^", ls="", color=OI["blue"], label="Change-in-mean shift (PELT)"),
          Line2D([], [], color=OI["green"], ls="--", lw=1.6, label="Tributary junction (zone boundary)"),
-         Line2D([], [], color="#888888", ls=":", lw=1.2, label="Zone boundary (field-interpreted fault; contrasts B, D, E)"),
-         Line2D([], [], marker="X", ls="", color="#bbbbbb", mec="#666666", ms=6, label="Digitized county-map fault trace crosses survey line (approximate)")]
+         Line2D([], [], color="#888888", ls=":", lw=1.2, label="Zone boundary (field-interpreted\nfault; contrasts B, D, E)"),
+         Line2D([], [], marker="X", ls="", color="#bbbbbb", mec="#666666", ms=6, label="Digitized county-map fault trace\ncrosses survey line (approximate)")]
     ax.legend(handles=h, loc="center left", frameon=False, fontsize=9)
+    fig.tight_layout()
+    from wappingers import min_print_font
+    min_print_font(fig, 6.5, tight=False)
     fig.tight_layout()
     fig.savefig(FIG / "rev_changepoint_sc.png", dpi=300)
     plt.close(fig)

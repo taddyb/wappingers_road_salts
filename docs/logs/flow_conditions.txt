@@ -1,0 +1,52 @@
+baseflow package 0.1.0; separation window 2008-2023
+01372500 record 1928-08-07 to 2025-12-31, n=35576, median of all days 160 cfs
+October 2018 days at or below the all-days median: 0
+methods: UKIH, Local, Fixed, Slide, LH, Chapman, CM, Boughton, Furey, Eckhardt, EWMA, Willems
+
+Site 1 2018-09-28: Q=1390 cfs (39.36 m3/s); season median 36 cfs; percentile season 99, all days 98
+  BFI 01372500: median 0.28, range 0.11-0.71 (12 methods)
+    UKIH=0.11 Local=0.44 Fixed=0.49 Slide=0.71 LH=0.42 Chapman=0.21 CM=0.22 Boughton=0.29 Furey=0.25 Eckhardt=0.29 EWMA=0.19 Willems=0.27
+  01200000 Tenmile River near Gaylordsville CT: Q=1260 cfs, pct season 99, all 97; BFI median 0.25 (0.18-0.68)
+  01199050 Salmon Creek at Lime Rock CT: Q=378 cfs, pct season 100, all 100; BFI median 0.23 (0.15-0.73)
+  01198000 Green River near Great Barrington MA: Q=296 cfs, pct season 99, all 95; BFI median 0.22 (0.14-0.71)
+  0137449480 East Branch Croton River near Putnam Lake NY: Q=219 cfs, pct season 92, all 88; BFI median 0.23 (0.20-0.70)
+  rain Millbrook: day 18.0 mm, previous 3 d 51.7, previous 7 d 54.8
+
+Site 2 2018-10-05: Q=997 cfs (28.23 m3/s); season median 40 cfs; percentile season 98, all days 96
+  BFI 01372500: median 0.51, range 0.17-0.73 (12 methods)
+    UKIH=0.17 Local=0.69 Fixed=0.55 Slide=0.73 LH=0.51 Chapman=0.40 CM=0.40 Boughton=0.52 Furey=0.50 Eckhardt=0.52 EWMA=0.36 Willems=0.51
+  01200000 Tenmile River near Gaylordsville CT: Q=980 cfs, pct season 98, all 95; BFI median 0.48 (0.35-0.72)
+  01199050 Salmon Creek at Lime Rock CT: Q=125 cfs, pct season 96, all 93; BFI median 0.79 (0.56-0.88)
+  01198000 Green River near Great Barrington MA: Q=251 cfs, pct season 99, all 93; BFI median 0.39 (0.25-0.68)
+  0137449480 East Branch Croton River near Putnam Lake NY: Q=217 cfs, pct season 91, all 87; BFI median 0.34 (0.27-0.83)
+  rain Millbrook: day 0.0 mm, previous 3 d 27.7, previous 7 d 47.4
+
+Site 3 2018-10-19: Q=428 cfs (12.12 m3/s); season median 49 cfs; percentile season 95, all days 82
+  BFI 01372500: median 0.94, range 0.54-1.00 (12 methods)
+    UKIH=0.54 Local=0.84 Fixed=1.00 Slide=0.88 LH=0.69 Chapman=0.87 CM=0.85 Boughton=1.00 Furey=1.00 Eckhardt=1.00 EWMA=1.00 Willems=1.00
+  01200000 Tenmile River near Gaylordsville CT: Q=434 cfs, pct season 93, all 77; BFI median 0.93 (0.76-1.00)
+  01199050 Salmon Creek at Lime Rock CT: Q=67.2 cfs, pct season 88, all 77; BFI median 1.00 (0.82-1.00)
+  01198000 Green River near Great Barrington MA: Q=110 cfs, pct season 91, all 74; BFI median 0.85 (0.62-1.00)
+  0137449480 East Branch Croton River near Putnam Lake NY: Q=146 cfs, pct season 87, all 73; BFI median 0.54 (0.50-1.00)
+  rain Millbrook: day 0.0 mm, previous 3 d 0.0, previous 7 d 7.0
+
+Site 3 2018-10-26: Q=257 cfs (7.28 m3/s); season median 63 cfs; percentile season 85, all days 65
+  BFI 01372500: median 1.00, range 1.00-1.00 (12 methods)
+    UKIH=1.00 Local=1.00 Fixed=1.00 Slide=1.00 LH=1.00 Chapman=1.00 CM=1.00 Boughton=1.00 Furey=1.00 Eckhardt=1.00 EWMA=1.00 Willems=1.00
+  01200000 Tenmile River near Gaylordsville CT: Q=296 cfs, pct season 83, all 63; BFI median 1.00 (0.94-1.00)
+  01199050 Salmon Creek at Lime Rock CT: Q=52.2 cfs, pct season 78, all 68; BFI median 1.00 (1.00-1.00)
+  01198000 Green River near Great Barrington MA: Q=55.4 cfs, pct season 69, all 50; BFI median 1.00 (1.00-1.00)
+  0137449480 East Branch Croton River near Putnam Lake NY: Q=99 cfs, pct season 66, all 57; BFI median 0.75 (0.70-1.00)
+  rain Millbrook: day 0.0 mm, previous 3 d 5.5, previous 7 d 8.1
+
+Chloride 2020-07-20: Q=20.5 cfs (0.58 m3/s); season median 57 cfs; percentile season 12, all days 8
+  BFI 01372500: median 0.99, range 0.85-1.00 (12 methods)
+    UKIH=0.91 Local=0.98 Fixed=1.00 Slide=0.85 LH=0.85 Chapman=0.99 CM=0.98 Boughton=0.99 Furey=0.99 Eckhardt=0.99 EWMA=1.00 Willems=0.99
+  01200000 Tenmile River near Gaylordsville CT: Q=26.1 cfs, pct season 9, all 5; BFI median 0.94 (0.74-1.00)
+  01199050 Salmon Creek at Lime Rock CT: Q=4.29 cfs, pct season 2, all 1; BFI median 1.00 (0.92-1.00)
+  01198000 Green River near Great Barrington MA: Q=7.66 cfs, pct season 18, all 9; BFI median 1.00 (0.93-1.00)
+  0137449480 East Branch Croton River near Putnam Lake NY: Q=11.7 cfs, pct season 34, all 14; BFI median 0.78 (0.33-1.00)
+  rain Millbrook: day 0.4 mm, previous 3 d 6.8, previous 7 d 10.2
+
+Flow change 19 -> 26 Oct 2018 at 01372500: 428 -> 257 cfs (-40%)
+East Branch gauge 01372100 vs 01372500: overlap 1956-01-01 to 1963-09-29 (n=2829); Spearman 0.98, Sep-Oct 0.94
