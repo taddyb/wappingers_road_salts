@@ -29,6 +29,7 @@ python3 -m venv ../.venv
 # --- revision round 2: flow conditions on the survey days, highlighted-changes PDF ---
 ../.venv/bin/python flow_conditions.py  # figures/table_flow.tex, docs/logs/flow_conditions.{txt,csv}; needs `pip install baseflow`; caches USGS/NOAA downloads in data/flow/
 ../.venv/bin/python build_diff.py       # revisions_diff.tex/.pdf = latexdiff revisions_round1.tex revisions.tex
+../.venv/bin/python build_docx.py       # revisions.docx and revisions_diff.docx (tracked changes), via pandoc; run after build_diff.py
 ```
 
 `maps.py` needs internet the first time to download basemap tiles.
