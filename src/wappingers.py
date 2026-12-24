@@ -317,7 +317,7 @@ def chloride_transect():
     return c[~c["Notes"].fillna("").str.contains("side tributary")].reset_index(drop=True)
 
 
-def min_print_font(fig, print_w_in, min_pt=8.0, tight=True, print_h_in=None):
+def min_print_font(fig, print_w_in, min_pt=9.0, tight=True, print_h_in=None):
     """Raise every text in `fig` to at least `min_pt` points as printed.
 
     The figure is included in the manuscript `print_w_in` inches wide (and at most

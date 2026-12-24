@@ -39,7 +39,7 @@ from maps import add_basemap_safe, add_scalebar, north_arrow, _round_scale, load
 
 FIG = REPO / "figures"
 DPI = 300
-TEXT_W = 6.5   # manuscript text width (in); figures are drawn so the smallest text prints at >= 8 pt
+TEXT_W = 6.5   # manuscript text width (in); figures are drawn so the smallest text prints at >= 9 pt
 PRINT_W = {"overview": TEXT_W, "site1": 0.8 * TEXT_W, "site2": 0.78 * TEXT_W, "site3": TEXT_W, "chloride": TEXT_W}
 PRINT_H = {"overview": 0.78 * 9.0}
 WEB = "EPSG:3857"
@@ -487,7 +487,7 @@ def wwtp_entry():
 
 
 WWTP_OFF = {2: {"Stratford Farms STP": (-10, 0, "right"), "Ennis MHP WWTP": (-10, 0, "right"),
-                "Valley Dale STP": (-10, -14, "right"), "Titusville WWTP": (11, 0, "left")}}
+                "Valley Dale STP": (-10, -14, "right"), "Titusville WWTP": (2, 12, "left")}}
 
 
 def survey_entry(label, marker="o"):
@@ -551,7 +551,7 @@ def fig_site(site):
     print('  site', site, 'facilities in frame:', [w[0] for w in wp], '| off-map note:', [w[0] for w in off_map])
     draw_wwtp(ax, wp, WWTP_OFF.get(site, {}))
     for nm, x, y in off_map:
-        ax.annotate(nm + " \u2192", (ext[1], y), xytext=(-4, 0), textcoords="offset points", ha="right",
+        ax.annotate(nm.replace(" STP", "\nSTP") + " \u2192", (ext[1], y), xytext=(-4, 0), textcoords="offset points", ha="right",
                     va="center", fontsize=7.5, color=WWTP_COLOR, fontweight="bold", zorder=10,
                     bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
     g = ts[ts.transect == f"S{site}"]
@@ -561,13 +561,13 @@ def fig_site(site):
         draw_contrast(ax, mid, tan, "A", "tributary junction", lat0, "", ground_half=80, lab_pts=(-55, 55), lab_dir=-1)
         flow_arrow(ax, g, 0.78, 0.97, lat0, side_m=-60, label_off=(-24, 0))
         zone_box(ax, f"Zone 1-1 (n={stats[('1-1','2018-09-28')][0]})\n{stats[('1-1','2018-09-28')][1]:.1f} ± {stats[('1-1','2018-09-28')][2]:.1f}",
-                 zone_centroid(g, '1-1'), (70, -85))
+                 zone_centroid(g, '1-1'), (70, -68))
         zone_box(ax, f"Zone 1-2 (n={stats[('1-2','2018-09-28')][0]})\n{stats[('1-2','2018-09-28')][1]:.1f} ± {stats[('1-2','2018-09-28')][2]:.1f}",
                  zone_centroid(g, '1-2'), (-40, -95))
         ax.text(0.015, 0.985, "28 Sep 2018; values: within-zone mean ± SD, µS/cm",
                 transform=ax.transAxes, fontsize=7, va="top", bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5), zorder=12)
     if site == 2:
-        draw_contrast(ax, mid, tan, "B", "fault position interpreted\nin the field (90\u00b0 bend)", lat0, "", ground_half=300, lab_pts=(72, -48), lab_dir=1)
+        draw_contrast(ax, mid, tan, "B", "fault position\ninterpreted in the\nfield (90\u00b0 bend)", lat0, "", ground_half=300, lab_pts=(70, -42), lab_dir=1)
         flow_arrow(ax, g, 0.24, 0.36, lat0, side_m=-170, label_off=(-22, 0))
         for z, (fr, off) in {"2-1": (0.12, (-95, 30)), "2-2": (0.94, (105, 10))}.items():
             n, m, s = stats[(z, "2018-10-05")]
@@ -580,7 +580,7 @@ def fig_site(site):
     extra = ([wwtp_entry()] if wp else []) + route_entries({1: set(), 2: {'US'}}[site])
     date = {1: "28 Sep 2018", 2: "5 Oct 2018"}[site]
     h, lab = common_legend(fig, [survey_entry(f"Survey point ({date})")], extra)
-    finish(fig, ax, h, lab, FIG / f"rev_site{site}.png", ncol=1, y={1: -0.12, 2: -0.14}[site])
+    finish(fig, ax, h, lab, FIG / f"rev_site{site}.png", ncol=1, y={1: -0.12, 2: -0.16}[site])
 
 
 def site2_note(g):
@@ -884,8 +884,12 @@ def fig_chloride():
     for k, col in (("D", OI["purple"]), ("E", OI["purple"])):
         for x in pos[k]:
             ax.plot([x, x], [0, ymax * 0.07], color=col, lw=2.4, zorder=5, solid_capstyle="butt")
-        ax.annotate(f"{k} fault\npoints", (np.mean(pos[k]), ymax * 0.075), xytext=(-22 if k == "E" else 0, 5), textcoords="offset points",
-                    ha="center", va="bottom", fontsize=7.5, color="#8a3f6d", fontweight="bold", zorder=6)
+        if k == "E":   # beside the ticks, clear of the samples above them
+            ax.annotate("E fault\npoints", (min(pos[k]), ymax * 0.02), xytext=(-6, 0), textcoords="offset points",
+                        ha="right", va="bottom", fontsize=7.5, color="#8a3f6d", fontweight="bold", zorder=6)
+        else:
+            ax.annotate(f"{k} fault\npoints", (np.mean(pos[k]), ymax * 0.075), xytext=(0, 5), textcoords="offset points",
+                        ha="center", va="bottom", fontsize=7.5, color="#8a3f6d", fontweight="bold", zorder=6)
     for x in cross:
         ax.plot([x], [0], marker="X", ms=7, mfc="#bbbbbb", mec="#666666", mew=0.6, clip_on=False, zorder=7)
         ax.axvline(x, color="#bbbbbb", lw=0.9, ls=":", zorder=2)
@@ -893,7 +897,7 @@ def fig_chloride():
                     bbox=dict(fc="white", ec="none", alpha=0.85, pad=1))
     ax.annotate("Z", (d[0], y[0]), xytext=(-10, 8), textcoords="offset points", fontsize=11, fontweight="bold")
     ax.annotate("Z\u2032", (d[-1], y[-1]), xytext=(4, 10), textcoords="offset points", fontsize=11, fontweight="bold")
-    ax.annotate("Kelly et al. (2019)\nlong-term site", (d[star], y[star]), xytext=(12, 22), textcoords="offset points",
+    ax.annotate("Kelly et al. (2019)\nlong-term site", (d[star], y[star]), xytext=(-60, -56), textcoords="offset points",
                 fontsize=7.5, color="red", ha="left", arrowprops=dict(arrowstyle="-", color="red", lw=0.8))
     ax.set_xlabel("Distance along transect from Z (m)")
     ax.set_ylabel(r"Chloride (mg L$^{-1}$)")

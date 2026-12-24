@@ -328,7 +328,7 @@ def draw_fit(ax, d, y, a, color=OI["verm"]):
 
 def figure_sc(store):
     plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9})
-    fig, axes = plt.subplots(3, 2, figsize=(10, 11))
+    fig, axes = plt.subplots(3, 2, figsize=(10, 11.8))
     axes = axes.ravel()
     zcol = ["#f0f0f0", "#ffffff"]
     for ax, (name, (g, a, feat)) in zip(axes, store.items()):
@@ -363,7 +363,7 @@ def figure_sc(store):
                     bbox=dict(fc="white", ec="none", pad=0.5, alpha=0.8))
         for x in feat["trace_cross"]:
             ax.plot([x], [ax.get_ylim()[0]], marker="X", color="#bbbbbb", mec="#666666", mew=0.5, ms=6, clip_on=False, zorder=6)
-        ax.set_title(TITLES[name] + f"  (n={len(d)}; BIC: {a['sel']} bp)", loc="left")
+        ax.set_title(TITLES[name] + f" (n={len(d)}; {a['sel']} bp)", loc="left")
         ax.set_xlabel("Distance downstream along channel (m)")
         ax.set_ylabel("Specific conductance (µS/cm)")
         ax.xaxis.set_major_locator(plt.MaxNLocator(nbins=6))
@@ -380,7 +380,7 @@ def figure_sc(store):
          Line2D([], [], color=OI["green"], ls="--", lw=1.6, label="Tributary junction (zone boundary)"),
          Line2D([], [], color="#888888", ls=":", lw=1.2, label="Zone boundary (field-interpreted\nfault; contrasts B, D, E)"),
          Line2D([], [], marker="X", ls="", color="#bbbbbb", mec="#666666", ms=6, label="Digitized county-map fault trace\ncrosses survey line (approximate)")]
-    ax.legend(handles=h, loc="center left", frameon=False, fontsize=9)
+    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.0, -0.21), frameon=False, fontsize=9, labelspacing=0.3)
     fig.tight_layout()
     from wappingers import min_print_font
     min_print_font(fig, 6.5, tight=False)
